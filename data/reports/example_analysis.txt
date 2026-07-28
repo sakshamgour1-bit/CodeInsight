@@ -1,0 +1,14 @@
+CodeInsight Static Analysis Report
+File: samples\example.cpp
+Lines: 16
+Blank lines: 2
+Comments: 0
+Functions: 2
+Variables: 4
+For loops: 1
+While loops: 0
+Nested loops: 0
+Estimated complexity: O(n)
+Suggestions:
+- Consider range-based loops where iteration does not require an index.
+- Review declared variables and remove any that are unused.

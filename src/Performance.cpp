@@ -1,0 +1,15 @@
+#include "Performance.h"
+#include "Utils.h"
+#include <algorithm>
+#include <chrono>
+#include <functional>
+#include <iomanip>
+#include <iostream>
+
+void Performance::bubble(std::vector<int>&v,BenchmarkResult&r){for(std::size_t i=0;i<v.size();++i)for(std::size_t j=0;j+1<v.size()-i;++j){++r.comparisons;if(v[j]>v[j+1]){std::swap(v[j],v[j+1]);++r.swaps;}}}
+void Performance::selection(std::vector<int>&v,BenchmarkResult&r){for(std::size_t i=0;i<v.size();++i){std::size_t m=i;for(std::size_t j=i+1;j<v.size();++j){++r.comparisons;if(v[j]<v[m])m=j;}if(m!=i){std::swap(v[i],v[m]);++r.swaps;}}}
+void Performance::insertion(std::vector<int>&v,BenchmarkResult&r){for(std::size_t i=1;i<v.size();++i){int x=v[i];std::size_t j=i;while(j){++r.comparisons;if(v[j-1]<=x)break;v[j]=v[j-1];--j;++r.swaps;}v[j]=x;}}
+void Performance::mergeSort(std::vector<int>&v,BenchmarkResult&r){std::function<void(int,int)>go=[&](int l,int h){if(l>=h)return;int m=l+(h-l)/2;go(l,m);go(m+1,h);std::vector<int>x;int i=l,j=m+1;while(i<=m&&j<=h){++r.comparisons;if(v[i]<=v[j])x.push_back(v[i++]);else{x.push_back(v[j++]);++r.swaps;}}while(i<=m)x.push_back(v[i++]);while(j<=h)x.push_back(v[j++]);std::copy(x.begin(),x.end(),v.begin()+l);};if(!v.empty())go(0,static_cast<int>(v.size())-1);}
+void Performance::quickSort(std::vector<int>&v,BenchmarkResult&r){std::function<void(int,int)>go=[&](int l,int h){if(l>=h)return;int p=v[h],k=l;for(int j=l;j<h;++j){++r.comparisons;if(v[j]<=p){if(j!=k){std::swap(v[j],v[k]);++r.swaps;}++k;}}if(k!=h){std::swap(v[k],v[h]);++r.swaps;}go(l,k-1);go(k+1,h);};if(!v.empty())go(0,static_cast<int>(v.size())-1);}
+BenchmarkResult Performance::benchmark(const std::string&n,std::vector<int>v){BenchmarkResult r;r.name=n;auto t=std::chrono::high_resolution_clock::now();if(n=="Bubble Sort")bubble(v,r);else if(n=="Selection Sort")selection(v,r);else if(n=="Insertion Sort")insertion(v,r);else if(n=="Merge Sort")mergeSort(v,r);else quickSort(v,r);r.microseconds=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::high_resolution_clock::now()-t).count();return r;}
+void Performance::run()const{Utils::clearScreen();Utils::title("Performance Lab");int n=Utils::readInt("Array size (1-10000): ",1,10000);auto values=Utils::randomArray(static_cast<std::size_t>(n));std::vector<BenchmarkResult>results;for(const auto&name:{"Bubble Sort","Selection Sort","Insertion Sort","Merge Sort","Quick Sort"})results.push_back(benchmark(name,values));std::sort(results.begin(),results.end(),[](const auto&a,const auto&b){return a.microseconds<b.microseconds;});std::cout<<"\nRank  Algorithm          Time (us)    Comparisons    Swaps/Moves\n";Utils::line();for(std::size_t i=0;i<results.size();++i)std::cout<<i+1<<"     "<<std::left<<std::setw(18)<<results[i].name<<std::right<<std::setw(10)<<results[i].microseconds<<std::setw(15)<<results[i].comparisons<<std::setw(15)<<results[i].swaps<<"\n";Utils::color(Utils::Color::Green);std::cout<<"\nWinner: "<<results.front().name<<"\n";Utils::color(Utils::Color::Default);Utils::pause();}
